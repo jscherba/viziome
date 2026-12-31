@@ -59,22 +59,22 @@
   <div class="cols">
     <div>
       <h2>How to read the time rings</h2>
-      <p>The rings run from milliseconds at the center outward to years. A node's ring is the time scale on which it can affect the center node, or be affected by it, according to the TimeScale column. The innermost rings hold what happens almost at once, and the outer rings hold slow adaptation.</p>
+      <p>The rings run in concentric circles from milliseconds at the center to years at the outer edge. The location of a node in a given ring is the time scale on which it can affect the center node, or be affected by it, according to the TimeScale column in the Physiome Tables. The innermost rings hold the most immediate effects, and the outer rings capture slower interactions.</p>
       <h3>The tables form a graph</h3>
-      <p>Each table row becomes links between nodes. A cell <em>performs</em> a behavior, a signal <em>increases</em> or <em>decreases</em> a behavior, and a behavior <em>produces</em> or <em>uses</em> an object. A name that appears in several rows or tables is one node, so a route can pass from one organ system into another.</p>
+      <p>Each table row becomes links between nodes. An effector (a cell, tissue, or organ) <em>performs</em> a behavior, a signal <em>increases</em> or <em>decreases</em> a behavior, and a behavior <em>produces</em> or <em>uses</em> an object. A name that appears in several rows or tables is one node, so a route can pass from one organ system into another.</p>
       <h3>How graph search finds the closest nodes in time</h3>
       <ol>
         <li>Every link takes the TimeScale of the table row behind it.</li>
-        <li>Starting at the center, the search follows links outward one step at a time, up to the limit you set.</li>
-        <li>Along each route it remembers the slowest step so far.</li>
+        <li>Starting at the center, the search follows links outward one step at a time, up to the limit you set on the slider above.</li>
+        <li>Along each route, the search remembers the slowest step so far.</li>
         <li>When several routes reach the same node, it keeps the one whose slowest step is fastest. That step sets the ring. Ties go to the route with fewer steps.</li>
       </ol>
-      <p>The slowest step is used because these scales differ by large factors. A route with a millisecond step and a one-minute step takes about a minute, so the slow step decides the answer. In graph theory this is a <em>bottleneck</em>, or <em>minimax</em>, shortest path. It gives an order of magnitude and not a duration: five steps of a few minutes each may add up to most of an hour and still sit in the minutes ring.</p>
+      <p>The slowest step is used because these scales span 10 temporal orders of magnitude. A route with a millisecond step and a one-minute step takes about a minute, so the slow step (i.e., a "rate limiting step") decides the answer. In graph theory this is a <em>bottleneck</em>, or <em>minimax</em>, shortest path. It gives an order of magnitude rather than a strict duration. That is, five steps of a few minutes each may add up to most of an hour and still sit in the minutes ring.</p>
       <h3>Rules that keep routes meaningful</h3>
       <ul class="txt">
-        <li><b>Causes and effects are searched separately.</b> “It affects” only follows links forward and “Acts on it” only follows them backward. “Both” shows the two results together but never mixes directions within a route.</li>
-        <li><b>Routes do not pass through other cells.</b> A cell can perform many unrelated behaviors, so entering by one and leaving by another would invent a connection. Cells are drawn beside the behaviors they perform.</li>
-        <li><b>A range goes in its fastest ring.</b> “minutes-hours” sits in the minutes ring, with a pale line reaching out to hours.</li>
+        <li><b>Causes and effects are searched separately.</b> “It affects” only follows links forward in the causality encoded in the Physiome Tables as a directed graph, and “Acts on it” only follows those causal chains backward. “Both” shows the two results together but never mixes directions within a route.</li>
+        <li><b>Routes do not pass through other effectors.</b> An effector can perform many unrelated behaviors, so entering by one and leaving by another would invent a connection. Effectors are thus drawn beside the behaviors they perform.</li>
+        <li><b>A range goes in its fastest ring.</b> “minutes-hours” sits in the minutes ring, with a pale line reaching out to hours to show the spans of time over which it exerts a physiological effect.</li>
         <li><b>Blanks are kept visible.</b> If every route to a node needs a step with no TimeScale, the node goes in a dashed “not recorded” ring at the edge.</li>
       </ul>
       <h3>What to look for when reviewing</h3>
