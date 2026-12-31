@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporal rings, Whole Person Physiome</title>
+<link rel="stylesheet" href="rings.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+<body>
+<header id="top">
+  <h1>Whole Person Physiome: Temporal rings</h1>
+  <nav aria-label="Views">
+    <a href="index.html">Network</a><a href="constellation.html">By system</a><a href="anatomy.html">By anatomy</a><a href="temporal.html" aria-current="page">Temporal rings</a><a href="spatial.html">Spatial rings</a>
+  </nav>
+</header>
+
+<main>
+<div id="work">
+  <div id="stage">
+    <svg id="svg" aria-label="Nodes on rings by time scale around the center node"></svg>
+    <div id="heading"></div>
+    <div id="message">Loading…</div>
+    <div id="legend">
+      <div><i style="background:#BB0A1E"></i>Effector (cell or tissue)</div>
+      <div><i style="background:#0072B2"></i>Behavior</div>
+      <div><i style="background:#64748b"></i>Signal or object</div>
+      <div><svg width="26" height="10"><path d="M1,5H18" stroke="#1b9e77" stroke-width="2"/><path d="M17,1L25,5L17,9Z" fill="#1b9e77"/></svg>increases</div>
+      <div><svg width="26" height="10"><path d="M1,5H23" stroke="#d95f02" stroke-width="2"/><path d="M24,0V10" stroke="#d95f02" stroke-width="2.6"/></svg>decreases</div>
+      <div><svg width="26" height="10"><path d="M1,5H25" stroke="#0072B2" stroke-width="4" opacity=".25" stroke-linecap="round"/></svg>range, out to its slowest end</div>
+    </div>
+    <div id="card"></div>
+    <div id="zoomers"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit">Fit</button></div>
+  </div>
+
+  <aside id="panel" aria-label="Controls">
+    <label class="lab" for="q">Center node</label>
+    <div id="find"><input id="q" type="text" placeholder="Search effectors and behaviors" autocomplete="off"><div id="hits"></div></div>
+    <div id="try"></div>
+
+    <span class="lab">Direction</span>
+    <div class="seg" id="dir"><button data-dir="both" aria-pressed="true">Both</button><button data-dir="up" aria-pressed="false">Acts on it</button><button data-dir="down" aria-pressed="false">It affects</button></div>
+
+    <label class="lab" for="steps">Search out to <span id="stepsout">3 steps</span></label>
+    <input id="steps" type="range" min="1" max="8" step="1" value="3">
+    <div class="help">One step is one link: a cell to its behavior, a behavior to what it makes, or a signal to the behavior it changes.</div>
+
+    <span class="lab">Show</span>
+    <label class="chk"><input type="checkbox" id="cells" checked>Cells performing each behavior</label>
+    <label class="chk"><input type="checkbox" id="tails" checked>Ranges such as minutes-hours</label>
+
+    <div id="sysrow"><span class="lab">Systems</span><span class="dim2"><button class="linklike" data-s="default">default</button> · <button class="linklike" data-s="all">all</button></span></div>
+    <div id="systems"></div>
+    <div id="source"></div>
+  </aside>
+</div>
+
+<section id="explain"><div>
+  <div class="cols">
+    <div>
+      <h2>How to read the time rings</h2>
+      <p>The rings run from milliseconds at the center outward to years. A node's ring is the time scale on which it can affect the center node, or be affected by it, according to the TimeScale column. The innermost rings hold what happens almost at once, and the outer rings hold slow adaptation.</p>
+      <h3>The tables form a graph</h3>
+      <p>Each table row becomes links between nodes. A cell <em>performs</em> a behavior, a signal <em>increases</em> or <em>decreases</em> a behavior, and a behavior <em>produces</em> or <em>uses</em> an object. A name that appears in several rows or tables is one node, so a route can pass from one organ system into another.</p>
+      <h3>How graph search finds the closest nodes in time</h3>
+      <ol>
+        <li>Every link takes the TimeScale of the table row behind it.</li>
+        <li>Starting at the center, the search follows links outward one step at a time, up to the limit you set.</li>
+        <li>Along each route it remembers the slowest step so far.</li>
+        <li>When several routes reach the same node, it keeps the one whose slowest step is fastest. That step sets the ring. Ties go to the route with fewer steps.</li>
+      </ol>
+      <p>The slowest step is used because these scales differ by large factors. A route with a millisecond step and a one-minute step takes about a minute, so the slow step decides the answer. In graph theory this is a <em>bottleneck</em>, or <em>minimax</em>, shortest path. It gives an order of magnitude and not a duration: five steps of a few minutes each may add up to most of an hour and still sit in the minutes ring.</p>
+      <h3>Rules that keep routes meaningful</h3>
+      <ul class="txt">
+        <li><b>Causes and effects are searched separately.</b> “It affects” only follows links forward and “Acts on it” only follows them backward. “Both” shows the two results together but never mixes directions within a route.</li>
+        <li><b>Routes do not pass through other cells.</b> A cell can perform many unrelated behaviors, so entering by one and leaving by another would invent a connection. Cells are drawn beside the behaviors they perform.</li>
+        <li><b>A range goes in its fastest ring.</b> “minutes-hours” sits in the minutes ring, with a pale line reaching out to hours.</li>
+        <li><b>Blanks are kept visible.</b> If every route to a node needs a step with no TimeScale, the node goes in a dashed “not recorded” ring at the edge.</li>
+      </ul>
+      <h3>What to look for when reviewing</h3>
+      <ul class="txt">
+        <li>A node you expect close to the center but do not see: a link is probably missing from the tables.</li>
+        <li>A node in a ring that looks too fast or too slow: open it and check the TimeScale on the row its route cites.</li>
+        <li>Anything in the “not recorded” ring: the cited row needs a TimeScale.</li>
+      </ul>
+    </div>
+    <div id="example" aria-live="polite"></div>
+  </div>
+
+  <h2>Which nodes are close in both time and space?</h2>
+  <p>The same search runs twice, once on each scale, and the two answers are combined here. Top left holds the nodes that are fast and local to the center. Choose a square to list its nodes.</p>
+  <div class="scroll"><table id="matrix"></table></div>
+  <p class="dim2">Rows are time and columns are space. Each scale picks its own best route, so a node's fastest route and its most local route can differ.</p>
+  <div id="listhead"></div>
+  <div class="scroll"><table id="list"></table></div>
+  <div id="more"></div>
+</div></section>
+</main>
+
+<script src="config.js"></script>
+<script src="wpp-parser.js"></script>
+<script src="wpp-scales.js"></script>
+<script>window.RINGS_KIND = "time";</script>
+<script src="rings.js"></script>
+</body>
+</html>

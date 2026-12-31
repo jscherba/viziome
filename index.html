@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Whole Person Physiome: Viziome Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+
+<div id="header">
+    <h1>Whole Person Physiome: Viziome Tool</h1>
+    <span id="counts"></span>
+    <a id="to-constellation" href="constellation.html">By system</a>
+    <a id="to-anatomy" href="anatomy.html">By anatomy</a>
+    <a id="to-temporal" href="temporal.html">Temporal rings</a>
+    <a id="to-spatial" href="spatial.html">Spatial rings</a>
+</div>
+
+<svg id="svg" role="img" aria-label="Network of effectors, processes and signals"></svg>
+
+<div id="legend">
+    <div class="lg-title">Nodes</div>
+    <div><span class="dot" style="background:#BB0A1E"></span>Effector (cell / tissue)</div>
+    <div><span class="dot" style="background:#0072B2"></span>Behavior / process</div>
+    <div><span class="dot" style="background:#64748b"></span>Signal / object</div>
+    <div><span class="dot hollow"></span>Location not listed as an effector</div>
+    <div class="lg-title">Edges</div>
+    <div><svg width="34" height="10"><line x1="1" y1="5" x2="26" y2="5" stroke="#1b9e77" stroke-width="2"/><path d="M26,1L33,5L26,9Z" fill="#1b9e77"/></svg>increases</div>
+    <div><svg width="34" height="10"><line x1="1" y1="5" x2="31" y2="5" stroke="#d95f02" stroke-width="2"/><line x1="31" y1="0" x2="31" y2="10" stroke="#d95f02" stroke-width="2.5"/></svg>decreases</div>
+    <div><svg width="34" height="10"><line x1="1" y1="5" x2="26" y2="5" stroke="#7570b3" stroke-width="2"/><path d="M26,1L33,5L26,9Z" fill="#7570b3"/></svg>initiates / required for</div>
+    <div><svg width="34" height="10"><line x1="1" y1="5" x2="26" y2="5" stroke="#64748b" stroke-width="1.5"/><path d="M26,1L33,5L26,9Z" fill="#64748b"/></svg>secretes / consumes</div>
+    <div><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#94a3b8" stroke-width="1.2"/></svg>effector performs</div>
+    <div><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/></svg>transport route (from / to)</div>
+</div>
+
+<div id="tooltip"><button id="tt-close" title="Unpin (Esc)">×</button><div id="tt-body"></div></div>
+
+<div id="controls">
+    <div id="search-wrapper">
+        <input type="text" id="search-input" placeholder="Search effector, process, signal or ID…" autocomplete="off">
+        <div id="search-results"></div>
+    </div>
+
+    <div class="ctl-label">Process nodes</div>
+    <div class="segmented" id="scope-toggle">
+        <button data-scope="effector" class="on" title="One blue node per effector + behavior">Per effector</button>
+        <button data-scope="shared" title="One blue node per behavior, shared by every effector that does it">Shared</button>
+    </div>
+
+    <div class="ctl-row">
+        <span class="ctl-label">Systems</span>
+        <span class="mini-actions" id="system-actions"><a href="#" data-sel="default">default</a> · <a href="#" data-sel="all">all</a> · <a href="#" data-sel="none">none</a></span>
+    </div>
+    <div id="system-list" class="checklist scroll tall"></div>
+    <div id="source-status" class="muted"></div>
+
+    <details id="behavior-box">
+        <summary><span class="ctl-label">Behavior types</span> <span id="behavior-summary" class="muted"></span></summary>
+        <div class="mini-actions"><a href="#" data-all="1">all</a> · <a href="#" data-all="0">none</a></div>
+        <div id="behavior-list" class="checklist scroll"></div>
+    </details>
+
+    <label class="ctl-label" for="function-select">Function (GO) filter</label>
+    <select id="function-select"></select>
+
+    <label class="ctl-label" for="highlight-select">Highlight</label>
+    <select id="highlight-select">
+        <option value="">None</option>
+        <option value="cross">Nodes shared between systems</option>
+        <option value="nosource">Signals nothing produces</option>
+        <option value="nosink">Products that signal nothing</option>
+        <option value="unregulated">Behaviors with no signals</option>
+        <option value="undeclared">Locations not listed as effectors</option>
+    </select>
+
+    <label class="ctl-label" for="spacing">Spacing</label>
+    <input type="range" id="spacing" min="0.5" max="3" step="0.1" value="1" title="Spread nodes apart (repulsion and link length)">
+
+    <div class="btn-row">
+        <button id="btn-reset">Reset view</button>
+        <button id="btn-labels">Labels</button>
+        <button id="btn-load" title="Open a graph JSON from the notebook, or your own CSV tables">Open file</button>
+    </div>
+    <input type="file" id="file-input" accept=".json,.csv,application/json,text/csv" multiple hidden>
+</div>
+
+<div id="loader">
+    <div class="loader-card">
+        <h2>Open WPP tables</h2>
+        <p id="loader-msg"></p>
+        <p>Drop WPP table CSVs or a graph JSON from the Colab notebook here, or <a href="#" id="loader-pick">choose files</a>.</p>
+    </div>
+</div>
+
+<script src="config.js"></script>
+<script src="wpp-parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

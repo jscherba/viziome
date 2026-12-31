@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WPP Anatomy</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #111827; --ink-2: #4b5563; --ink-3: #6b7280; --line: #d1d5db;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  html, body { height: 100%; }
+  body { background: #fff; color: var(--ink); font-family: var(--sans); overflow: hidden; display: flex; flex-direction: column; }
+
+  #top { display: flex; align-items: baseline; gap: 14px; padding: 12px 20px 6px; }
+  #top h1 { font-size: 1rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #1f2937; }
+  #counts { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-2); }
+  #top a { font-size: 0.78rem; color: #0072B2; }
+
+  #stage { position: relative; flex: 1; min-height: 0; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  #stage canvas:active { cursor: grabbing; }
+  #status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 0.9rem; pointer-events: none; }
+
+  /* system picker */
+  #panel { position: absolute; top: 8px; right: 12px; width: 230px; z-index: 7; display: flex; flex-direction: column; gap: 6px; max-height: calc(100% - 16px); }
+  #search { position: relative; }
+  #q { width: 100%; font: inherit; font-size: 0.8rem; padding: 7px 9px; border: 1px solid #9ca3af; border-radius: 6px; background: #fff; outline: none; }
+  #q:focus { border-color: #0072B2; }
+  #qres { position: absolute; top: 100%; left: 0; right: 0; margin-top: 2px; background: #fff; border: 1px solid #9ca3af; border-radius: 6px; max-height: 300px; overflow-y: auto; display: none; box-shadow: 0 8px 18px rgba(0,0,0,0.12); font-size: 0.76rem; }
+  #qres div { padding: 6px 8px; cursor: pointer; border-bottom: 1px solid #eef0f3; line-height: 1.3; }
+  #qres div:hover, #qres div.on { background: #eef4fb; }
+  #qres i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: baseline; }
+  #qres i.ring { box-shadow: inset 0 0 0 1.2px #1f2937; }
+  #qres .sub { display: block; color: var(--ink-3); font-size: 0.68rem; }
+  #picker { background: rgba(255,255,255,0.95); border: 1px solid var(--line); border-radius: 8px; font-size: 0.76rem; overflow-y: auto; min-height: 0; }
+  #picker summary { padding: 8px 10px; cursor: pointer; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
+  #picker .body { padding: 0 10px 10px; }
+  #picker .acts { font-size: 0.7rem; margin-bottom: 4px; }
+  #picker .acts a { color: #0072B2; }
+  #picker label { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+  #picker label i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  #picker label .n { margin-left: auto; font-family: var(--mono); font-size: 0.66rem; color: var(--ink-3); }
+  #picker label .n.err { color: #b45309; font-weight: 700; }
+  #src { margin-top: 6px; font-size: 0.66rem; color: var(--ink-3); line-height: 1.35; }
+  #src.warn { color: #92400e; background: #fef3c7; padding: 4px 6px; border-radius: 4px; }
+  #picker .btns { display: flex; gap: 6px; margin-top: 8px; }
+  #picker button { flex: 1; font: inherit; font-size: 0.7rem; padding: 5px 4px; border-radius: 5px; border: 1px solid #1f2937; background: #1f2937; color: #fff; cursor: pointer; }
+  #picker button.off { background: #fff; color: var(--ink-2); border-color: var(--line); }
+
+  /* hover card */
+  #tip { position: absolute; z-index: 6; pointer-events: none; opacity: 0; background: #fff; border: 1px solid #374151; border-radius: 6px; padding: 9px 11px; font-size: 0.74rem; line-height: 1.4; max-width: 320px; box-shadow: 0 10px 22px rgba(0,0,0,0.12); transition: opacity .08s; }
+  #tip .t { font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  #tip .h { font-weight: 700; font-size: 0.9rem; margin: 1px 0 3px; }
+  #tip .id { font-family: var(--mono); font-size: 0.66rem; color: #0072B2; }
+  #tip .row { color: var(--ink-2); }
+  #tip .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: baseline; }
+  #tip .more { color: var(--ink-3); font-style: italic; }
+  #tip-x { display: none; float: right; background: none; border: 0; font-size: 1.1rem; line-height: 1; cursor: pointer; color: var(--ink-2); margin: -2px -4px 0 6px; }
+  #tip .sec { font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin: 8px 0 3px; padding-top: 6px; border-top: 1px solid #e5e7eb; }
+  /* pinned: docked beside the panel, scrollable, never covering the node */
+  #tip.pinned { pointer-events: auto; overflow-y: auto; left: auto !important; top: 8px !important; right: 254px; width: 340px; max-width: 340px; max-height: calc(100% - 16px); border-width: 2px; }
+  #tip.pinned #tip-x { display: block; position: sticky; top: 0; }
+
+  /* legend, styled after the reference figure */
+  #legend { padding: 6px 20px 12px; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; font-size: 0.8rem; }
+  #legend .lab { font-weight: 700; text-align: right; }
+  #legend .box { border: 1px solid #6b7280; padding: 4px 10px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+  #legend .box span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #legend .cap { grid-column: 2; font-size: 0.72rem; color: var(--ink-2); margin-top: -3px; }
+  #legend .pair { grid-column: 1 / -1; display: grid; grid-template-columns: auto auto auto auto; gap: 6px 14px; align-items: center; justify-content: start; }
+  .sq { display: inline-block; border-radius: 50%; box-shadow: inset 0 0 0 1.2px #1f2937; background: #9ca3af; }
+  .ci { display: inline-block; border-radius: 50%; }
+  @media (max-width: 900px) { #legend .pair { grid-template-columns: auto 1fr; } }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>Whole Person Physiome: Anatomy</h1>
+  <span id="counts"></span>
+  <a href="constellation.html" id="to-constellation" style="margin-left:auto">By system →</a>
+  <a href="index.html" id="to-network" style="margin-left:14px">Network view →</a>
+  <a href="temporal.html" id="to-temporal" style="margin-left:14px">Temporal rings →</a>
+  <a href="spatial.html" id="to-spatial" style="margin-left:14px">Spatial rings →</a>
+</div>
+
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="status">Loading tables…</div>
+  <div id="tip"><button id="tip-x" title="Close (Esc)">×</button><div id="tip-body"></div></div>
+  <div id="panel">
+  <div id="search"><input type="text" id="q" placeholder="Search effector, signal or ID…" autocomplete="off"><div id="qres"></div></div>
+  <details id="picker" open>
+    <summary>Systems</summary>
+    <div class="body">
+      <div class="acts"><a href="#" data-sel="all">all</a> · <a href="#" data-sel="default">cardio + endo</a> · <a href="#" data-sel="none">none</a></div>
+      <div id="sys"></div>
+      <div id="src"></div>
+      <div class="btns"><button id="b-reset">Reset view</button><button id="b-labels">Labels</button></div>
+    </div>
+  </details>
+  </div>
+</div>
+
+<div id="legend">
+  <div class="lab">Signals:</div>
+  <div class="box" id="lg-sys"></div>
+  <div class="cap">Cells sit in their EffectorLocation, grouped into organs through the UBERON part_of hierarchy and arranged roughly head to foot; body-wide tissues run down the sides. Signals float between the organs whose cells make or use them. Colour shows the system; lines are coloured by the table row's system</div>
+  <div class="pair">
+    <div class="lab">Effectors:</div>
+    <div class="box" id="lg-eff"></div>
+    <div class="lab">Connections:</div>
+    <div class="box" id="lg-sig"></div>
+    <div></div><div class="cap" style="grid-column:auto">Circle shade and size show how many table rows describe the cell</div>
+    <div></div><div class="cap" style="grid-column:auto">Signals are outlined circles; size shows how many cells they connect to</div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="wpp-parser.js"></script>
+<script src="anatomy-map.js"></script>
+<script>window.CONSTELLATION_MODE = "anatomy";</script>
+<script src="constellation.js"></script>
+</body>
+</html>

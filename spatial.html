@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatial rings, Whole Person Physiome</title>
+<link rel="stylesheet" href="rings.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+<body>
+<header id="top">
+  <h1>Whole Person Physiome: Spatial rings</h1>
+  <nav aria-label="Views">
+    <a href="index.html">Network</a><a href="constellation.html">By system</a><a href="anatomy.html">By anatomy</a><a href="temporal.html">Temporal rings</a><a href="spatial.html" aria-current="page">Spatial rings</a>
+  </nav>
+</header>
+
+<main>
+<div id="work">
+  <div id="stage">
+    <svg id="svg" aria-label="Nodes on rings by spatial scale around the center node"></svg>
+    <div id="heading"></div>
+    <div id="message">Loading…</div>
+    <div id="legend">
+      <div><i style="background:#BB0A1E"></i>Effector (cell or tissue)</div>
+      <div><i style="background:#0072B2"></i>Behavior</div>
+      <div><i style="background:#64748b"></i>Signal or object</div>
+      <div><svg width="26" height="10"><path d="M1,5H18" stroke="#1b9e77" stroke-width="2"/><path d="M17,1L25,5L17,9Z" fill="#1b9e77"/></svg>increases</div>
+      <div><svg width="26" height="10"><path d="M1,5H23" stroke="#d95f02" stroke-width="2"/><path d="M24,0V10" stroke="#d95f02" stroke-width="2.6"/></svg>decreases</div>
+      <div><svg width="26" height="10"><path d="M1,5H25" stroke="#0072B2" stroke-width="4" opacity=".25" stroke-linecap="round"/></svg>also reaches farther out</div>
+    </div>
+    <div id="card"></div>
+    <div id="zoomers"><button id="zout" aria-label="Zoom out">−</button><button id="zin" aria-label="Zoom in">+</button><button id="zfit">Fit</button></div>
+  </div>
+
+  <aside id="panel" aria-label="Controls">
+    <label class="lab" for="q">Center node</label>
+    <div id="find"><input id="q" type="text" placeholder="Search effectors and behaviors" autocomplete="off"><div id="hits"></div></div>
+    <div id="try"></div>
+
+    <span class="lab">Direction</span>
+    <div class="seg" id="dir"><button data-dir="both" aria-pressed="true">Both</button><button data-dir="up" aria-pressed="false">Acts on it</button><button data-dir="down" aria-pressed="false">It affects</button></div>
+
+    <label class="lab" for="steps">Search out to <span id="stepsout">3 steps</span></label>
+    <input id="steps" type="range" min="1" max="8" step="1" value="3">
+    <div class="help">One step is one link: a cell to its behavior, a behavior to what it makes, or a signal to the behavior it changes.</div>
+
+    <span class="lab">Show</span>
+    <label class="chk"><input type="checkbox" id="cells" checked>Cells performing each behavior</label>
+    <label class="chk"><input type="checkbox" id="tails" checked>Lists such as paracrine, circulatory</label>
+
+    <div id="sysrow"><span class="lab">Systems</span><span class="dim2"><button class="linklike" data-s="default">default</button> · <button class="linklike" data-s="all">all</button></span></div>
+    <div id="systems"></div>
+    <div id="source"></div>
+  </aside>
+</div>
+
+<section id="explain"><div>
+  <div class="cols">
+    <div>
+      <h2>How to read the spatial rings</h2>
+      <p>The rings run outward by how far an influence travels: autocrine (the cell acting on itself), paracrine (its neighbors), intra-organ, circulatory (through the blood) and systemic. A node's ring is the most local scale on which it can affect the center node, or be affected by it.</p>
+      <h3>The tables form a graph</h3>
+      <p>Each table row becomes links between nodes. A cell <em>performs</em> a behavior, a signal <em>increases</em> or <em>decreases</em> a behavior, and a behavior <em>produces</em> or <em>uses</em> an object. A name that appears in several rows or tables is one node, so a route can pass from one organ system into another.</p>
+      <h3>How graph search finds the closest nodes in space</h3>
+      <ol>
+        <li>Every link takes a scale from the table row behind it. Where a signal acts on a behavior, that is <b>SignalScale</b>, how far the signal traveled to arrive. Every other link uses <b>EffectScale</b>, how far the behavior's effect reaches.</li>
+        <li>Starting at the center, the search follows links outward one step at a time, up to the limit you set.</li>
+        <li>Along each route it remembers the farthest-reaching step so far.</li>
+        <li>When several routes reach the same node, it keeps the one whose farthest step is most local. That step sets the ring. Ties go to the route with fewer steps.</li>
+      </ol>
+      <p>The farthest step is used because a route is only as local as its longest reach: once one step goes through the blood, everything after it depends on the circulation. In graph theory this is a <em>bottleneck</em>, or <em>minimax</em>, shortest path. The rings rank types of signaling and are not distances in the body.</p>
+      <p>SignalScale matters here. Norepinephrine reaches the arterial system through the blood, yet the change in diameter is recorded as autocrine. EffectScale alone would place norepinephrine in the innermost ring.</p>
+      <h3>Rules that keep routes meaningful</h3>
+      <ul class="txt">
+        <li><b>Causes and effects are searched separately.</b> “It affects” only follows links forward and “Acts on it” only follows them backward. “Both” shows the two results together but never mixes directions within a route.</li>
+        <li><b>Routes do not pass through other cells.</b> A cell can perform many unrelated behaviors, so entering by one and leaving by another would invent a connection. Cells are drawn beside the behaviors they perform.</li>
+        <li><b>A list goes in its most local ring.</b> “paracrine, circulatory” sits in the paracrine ring, with a pale line reaching out to circulatory.</li>
+        <li><b>Blanks are kept visible.</b> If every route to a node needs a step with no recorded scale, the node goes in a dashed “not recorded” ring at the edge.</li>
+      </ul>
+      <h3>What to look for when reviewing</h3>
+      <ul class="txt">
+        <li>A hormone in the autocrine or paracrine ring: check whether its SignalScale should be circulatory.</li>
+        <li>A neighbor you expect in the paracrine ring but do not see: a link is probably missing from the tables.</li>
+        <li>Anything in the “not recorded” ring: the cited row needs a SignalScale or an EffectScale.</li>
+      </ul>
+    </div>
+    <div id="example" aria-live="polite"></div>
+  </div>
+
+  <h2>Which nodes are close in both time and space?</h2>
+  <p>The same search runs twice, once on each scale, and the two answers are combined here. Top left holds the nodes that are fast and local to the center. Choose a square to list its nodes.</p>
+  <div class="scroll"><table id="matrix"></table></div>
+  <p class="dim2">Rows are time and columns are space. Each scale picks its own best route, so a node's fastest route and its most local route can differ.</p>
+  <div id="listhead"></div>
+  <div class="scroll"><table id="list"></table></div>
+  <div id="more"></div>
+</div></section>
+</main>
+
+<script src="config.js"></script>
+<script src="wpp-parser.js"></script>
+<script src="wpp-scales.js"></script>
+<script>window.RINGS_KIND = "space";</script>
+<script src="rings.js"></script>
+</body>
+</html>
