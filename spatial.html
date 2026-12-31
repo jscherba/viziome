@@ -59,23 +59,23 @@
   <div class="cols">
     <div>
       <h2>How to read the spatial rings</h2>
-      <p>The rings run outward by how far an influence travels: autocrine (the cell acting on itself), paracrine (its neighbors), intra-organ, circulatory (through the blood) and systemic. A node's ring is the most local scale on which it can affect the center node, or be affected by it.</p>
+      <p>The rings run outward by how far an influence travels: autocrine (the effector acting on itself), paracrine (its neighbors), intra-organ, circulatory (through the bloodstream) and systemic (e.g., autonomic nerve modulation or state-level impacts through non-circulatory routes). A node's ring is the most local scale on which it can affect the center node, or be affected by it.</p>
       <h3>The tables form a graph</h3>
-      <p>Each table row becomes links between nodes. A cell <em>performs</em> a behavior, a signal <em>increases</em> or <em>decreases</em> a behavior, and a behavior <em>produces</em> or <em>uses</em> an object. A name that appears in several rows or tables is one node, so a route can pass from one organ system into another.</p>
+      <p>Each table row becomes links between nodes. An effector (a cell, tissue, or organ) <em>performs</em> a behavior, a signal <em>increases</em> or <em>decreases</em> a behavior, and a behavior <em>produces</em> or <em>uses</em> an object. A name that appears in several rows or tables is one node, so a route can pass from one organ system into another.</p>
       <h3>How graph search finds the closest nodes in space</h3>
       <ol>
         <li>Every link takes a scale from the table row behind it. Where a signal acts on a behavior, that is <b>SignalScale</b>, how far the signal traveled to arrive. Every other link uses <b>EffectScale</b>, how far the behavior's effect reaches.</li>
-        <li>Starting at the center, the search follows links outward one step at a time, up to the limit you set.</li>
-        <li>Along each route it remembers the farthest-reaching step so far.</li>
+        <li>Starting at the center, the search follows links outward one step at a time, up to the limit you set on the slider above.</li>
+        <li>Along each route, the directed graph search remembers the farthest-reaching step so far.</li>
         <li>When several routes reach the same node, it keeps the one whose farthest step is most local. That step sets the ring. Ties go to the route with fewer steps.</li>
       </ol>
-      <p>The farthest step is used because a route is only as local as its longest reach: once one step goes through the blood, everything after it depends on the circulation. In graph theory this is a <em>bottleneck</em>, or <em>minimax</em>, shortest path. The rings rank types of signaling and are not distances in the body.</p>
-      <p>SignalScale matters here. Norepinephrine reaches the arterial system through the blood, yet the change in diameter is recorded as autocrine. EffectScale alone would place norepinephrine in the innermost ring.</p>
+      <p>The farthest step is used because a route is only as local as its longest reach. That is, once one step goes through the blood, everything after it depends on the circulation. In graph theory this is a <em>bottleneck</em>, or <em>minimax</em>, shortest path. The rings rank types of signaling and are not distances in the body.</p>
+      <p>SignalScale becomes important here. For example, norepinephrine reaches the arterial system through the blood, yet the resulting change in arterial diameter is recorded in the Physiome Tables as an autocrine effect (i.e., the local norepinephrine in the given arteriole causing a reduction in that arteriole's diameter). EffectScale alone would place norepinephrine in the innermost ring for that Effector-Behavior combination.</p>
       <h3>Rules that keep routes meaningful</h3>
       <ul class="txt">
-        <li><b>Causes and effects are searched separately.</b> “It affects” only follows links forward and “Acts on it” only follows them backward. “Both” shows the two results together but never mixes directions within a route.</li>
-        <li><b>Routes do not pass through other cells.</b> A cell can perform many unrelated behaviors, so entering by one and leaving by another would invent a connection. Cells are drawn beside the behaviors they perform.</li>
-        <li><b>A list goes in its most local ring.</b> “paracrine, circulatory” sits in the paracrine ring, with a pale line reaching out to circulatory.</li>
+        <li><b>Causes and effects are searched separately.</b> “It affects” only follows links forward in the directed graph generated from the Physiome Tables, and “Acts on it” only follows those directed graphs backward. “Both” shows the two results together but never mixes directions within a route.</li>
+        <li><b>Routes do not pass through other effectors.</b> A cell can perform many unrelated behaviors, so entering by one and leaving by another would invent a connection. Cells are drawn beside the behaviors they perform.</li>
+        <li><b>A list goes in its most local ring.</b> “paracrine, circulatory” sits in the paracrine ring, with a pale line reaching out to circulatory to show the multiple spatial scales at which this acts.</li>
         <li><b>Blanks are kept visible.</b> If every route to a node needs a step with no recorded scale, the node goes in a dashed “not recorded” ring at the edge.</li>
       </ul>
       <h3>What to look for when reviewing</h3>
